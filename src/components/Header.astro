@@ -1,0 +1,118 @@
+---
+import Icon from './Icon.astro';
+import { nav, site } from '../data/site';
+
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+---
+
+<header
+  class="sticky top-0 z-50 border-b border-transparent bg-bg/75 backdrop-blur-md transition-colors"
+  data-header
+>
+  <nav class="container-page flex h-16 items-center justify-between" aria-label="Main">
+    <a href="/" class="group flex items-center gap-2 font-display text-base font-semibold tracking-tight">
+      <span
+        class="grid size-8 place-items-center rounded-lg bg-fg font-mono text-xs font-bold text-bg transition-colors group-hover:bg-accent group-hover:text-on-accent"
+        aria-hidden="true">YN</span
+      >
+      <span>{site.name}</span>
+    </a>
+
+    <div class="flex items-center gap-1">
+      <ul class="hidden items-center gap-1 md:flex">
+        {
+          nav.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                aria-current={isActive(item.href) ? 'page' : undefined}
+                class:list={[
+                  'rounded-full px-3.5 py-2 text-sm transition-colors',
+                  isActive(item.href) ? 'bg-surface-2 text-fg' : 'text-fg-muted hover:text-fg',
+                ]}
+              >
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+
+      <button
+        type="button"
+        class="grid size-11 place-items-center rounded-full text-fg-muted transition-colors hover:bg-surface-2 hover:text-fg"
+        aria-label="Toggle dark mode"
+        data-theme-toggle
+      >
+        <Icon name="sun" class="hidden dark:block" />
+        <Icon name="moon" class="block dark:hidden" />
+      </button>
+
+      <button
+        type="button"
+        class="group grid size-11 place-items-center rounded-full text-fg-muted transition-colors hover:bg-surface-2 hover:text-fg md:hidden"
+        aria-label="Open menu"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        data-menu-toggle
+      >
+        <Icon name="menu" class="block group-aria-expanded:hidden" />
+        <Icon name="x" class="hidden group-aria-expanded:block" />
+      </button>
+    </div>
+  </nav>
+
+  <div id="mobile-menu" class="hidden border-t border-border bg-bg md:hidden" data-menu>
+    <ul class="container-page flex flex-col py-3">
+      {
+        nav.map((item) => (
+          <li>
+            <a
+              href={item.href}
+              aria-current={isActive(item.href) ? 'page' : undefined}
+              class:list={[
+                'flex min-h-12 items-center text-lg font-display',
+                isActive(item.href) ? 'text-accent' : 'text-fg',
+              ]}
+            >
+              {item.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</header>
+
+<script>
+  function init() {
+    const header = document.querySelector<HTMLElement>('[data-header]');
+    const toggle = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+    const menuBtn = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+    const menu = document.querySelector<HTMLElement>('[data-menu]');
+
+    toggle?.addEventListener('click', () => {
+      const dark = !document.documentElement.classList.contains('dark');
+      document.documentElement.classList.toggle('dark', dark);
+      try {
+        localStorage.setItem('theme', dark ? 'dark' : 'light');
+      } catch {}
+    });
+
+    menuBtn?.addEventListener('click', () => {
+      const open = menuBtn.getAttribute('aria-expanded') !== 'true';
+      menuBtn.setAttribute('aria-expanded', String(open));
+      menuBtn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      menu?.classList.toggle('hidden', !open);
+    });
+
+    const onScroll = () => header?.classList.toggle('border-border', window.scrollY > 8);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    document.addEventListener('astro:before-swap', () => window.removeEventListener('scroll', onScroll), {
+      once: true,
+    });
+  }
+  document.addEventListener('astro:page-load', init);
+</script>

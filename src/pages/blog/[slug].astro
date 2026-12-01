@@ -1,0 +1,64 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
+import { formatDate } from '../../lib/format';
+import { site } from '../../data/site';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog', (p) => !p.data.draft);
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+interface Props {
+  post: CollectionEntry<'blog'>;
+}
+
+const { post } = Astro.props;
+const { title, description, pubDate, tags } = post.data;
+const { Content } = await render(post);
+const words = (post.body ?? '').split(/\s+/).filter(Boolean).length;
+const minutes = Math.max(1, Math.round(words / 220));
+---
+
+<BaseLayout title={title} description={description} type="article">
+  <article class="container-page max-w-3xl pt-12 sm:pt-20">
+    <a href="/blog" class="label-mono inline-flex items-center gap-2 hover:text-fg">
+      <Icon name="arrow-left" size={14} /> All posts
+    </a>
+
+    <header class="mt-10" data-reveal>
+      <p class="label-mono">
+        <time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time> · {minutes} min read
+      </p>
+      <h1 class="mt-4 text-4xl font-semibold sm:text-5xl">{title}</h1>
+      <p class="mt-5 text-xl text-fg-muted">{description}</p>
+      {
+        tags.length > 0 && (
+          <ul class="mt-6 flex flex-wrap gap-1.5">
+            {tags.map((t) => (
+              <li class="tag">#{t}</li>
+            ))}
+          </ul>
+        )
+      }
+    </header>
+
+    <hr class="my-12 border-border" />
+
+    <div class="prose">
+      <Content />
+    </div>
+
+    <footer class="card mt-20 flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
+      <div class="flex items-center gap-4">
+        <img src={site.avatar} alt="" width="48" height="48" class="size-12 rounded-xl border border-border" />
+        <div>
+          <p class="font-medium">{site.name}</p>
+          <p class="text-sm text-fg-muted">{site.role}, {site.location}</p>
+        </div>
+      </div>
+      <a href="/#contact" class="btn-ghost">Work with me</a>
+    </footer>
+  </article>
+</BaseLayout>

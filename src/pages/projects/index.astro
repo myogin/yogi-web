@@ -1,0 +1,84 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SectionHeading from '../../components/SectionHeading.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import ContactCTA from '../../components/ContactCTA.astro';
+
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+
+// Filter chips: techs used by at least one project, most common first.
+const counts = new Map<string, number>();
+for (const p of projects) for (const s of p.data.stack) counts.set(s, (counts.get(s) ?? 0) + 1);
+const techs = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([t]) => t);
+---
+
+<BaseLayout title="Projects" description="Selected web and mobile projects by Yogi Nugraha — Laravel, Nuxt, React Native and more.">
+  <section class="container-page pt-16 pb-8 sm:pt-24">
+    <SectionHeading label="portfolio" title="Projects">
+      <p class="max-w-2xl text-lg text-fg-muted">
+        A selection of things I’ve built for clients and employers. Work under NDA is described without identifying
+        details.
+      </p>
+    </SectionHeading>
+
+    <div class="mb-10 flex flex-wrap gap-2" role="group" aria-label="Filter by technology" data-filters data-reveal>
+      <button type="button" class="filter-chip" aria-pressed="true" data-filter="all">All</button>
+      {
+        techs.map((t) => (
+          <button type="button" class="filter-chip" aria-pressed="false" data-filter={t.toLowerCase()}>
+            {t}
+          </button>
+        ))
+      }
+    </div>
+
+    <div class="grid gap-5 md:grid-cols-2 lg:grid-cols-3" data-project-grid>
+      {projects.map((p, i) => <ProjectCard project={p} index={i} />)}
+    </div>
+    <p class="hidden py-12 text-center text-fg-muted" data-empty>No projects with that technology yet.</p>
+    <p class="sr-only" aria-live="polite" data-status></p>
+  </section>
+
+  <ContactCTA />
+</BaseLayout>
+
+<style>
+  @reference "../../styles/global.css";
+  .filter-chip {
+    @apply min-h-10 rounded-full border border-border px-4 font-mono text-xs text-fg-muted transition-colors hover:border-fg hover:text-fg;
+  }
+  .filter-chip[aria-pressed='true'] {
+    @apply border-fg bg-fg text-bg;
+  }
+</style>
+
+<script>
+  function initFilters() {
+    const group = document.querySelector<HTMLElement>('[data-filters]');
+    if (!group) return;
+    const buttons = [...group.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+    const cards = [...document.querySelectorAll<HTMLElement>('[data-project-grid] [data-stack]')];
+    const empty = document.querySelector<HTMLElement>('[data-empty]');
+    const status = document.querySelector<HTMLElement>('[data-status]');
+
+    group.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-filter]');
+      if (!btn) return;
+      const f = btn.dataset.filter!;
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      let shown = 0;
+      for (const card of cards) {
+        const match = f === 'all' || card.dataset.stack!.split(',').includes(f);
+        card.hidden = !match;
+        if (match) {
+          card.classList.add('is-visible');
+          shown++;
+        }
+      }
+      empty?.classList.toggle('hidden', shown > 0);
+      if (status) status.textContent = `${shown} project${shown === 1 ? '' : 's'} shown`;
+    });
+  }
+  document.addEventListener('astro:page-load', initFilters);
+</script>

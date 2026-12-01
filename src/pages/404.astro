@@ -1,0 +1,15 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+---
+
+<BaseLayout title="Page not found">
+  <section class="dot-grid">
+    <div class="container-page flex min-h-[70svh] flex-col items-start justify-center py-24">
+      <p class="label-mono text-accent">// error 404</p>
+      <h1 class="mt-4 text-5xl font-semibold sm:text-7xl">This page doesn’t exist.</h1>
+      <p class="mt-5 max-w-lg text-lg text-fg-muted">It may have moved, or the link might be wrong.</p>
+      <a href="/" class="btn-primary mt-10"><Icon name="arrow-left" size={16} /> Back home</a>
+    </div>
+  </section>
+</BaseLayout>

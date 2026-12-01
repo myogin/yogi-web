@@ -1,0 +1,36 @@
+---
+import Icon from './Icon.astro';
+import { site, socials } from '../data/site';
+
+const year = new Date().getFullYear();
+const links = [
+  { href: `mailto:${socials.email}`, label: 'Email', icon: 'mail' },
+  { href: socials.linkedin, label: 'LinkedIn', icon: 'linkedin' },
+  { href: socials.github, label: 'GitHub', icon: 'github' },
+] as const;
+---
+
+<footer class="mt-24 border-t border-border">
+  <div class="container-page flex flex-col gap-6 py-10 sm:flex-row sm:items-center sm:justify-between">
+    <p class="text-sm text-fg-subtle">
+      © {year} {site.name}. Built with Astro, hosted on Cloudflare Pages.
+    </p>
+    <ul class="flex items-center gap-1">
+      {
+        links.map((l) => (
+          <li>
+            <a
+              href={l.href}
+              class="grid size-11 place-items-center rounded-full text-fg-muted transition-colors hover:bg-surface-2 hover:text-fg"
+              aria-label={l.label}
+              rel={l.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+              target={l.href.startsWith('http') ? '_blank' : undefined}
+            >
+              <Icon name={l.icon} />
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</footer>

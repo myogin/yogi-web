@@ -1,0 +1,50 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SectionHeading from '../../components/SectionHeading.astro';
+import { formatDate } from '../../lib/format';
+
+const posts = (await getCollection('blog', (p) => !p.data.draft)).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
+---
+
+<BaseLayout title="Blog" description="Notes on Laravel, Nuxt, React Native and shipping software, by Yogi Nugraha.">
+  <section class="container-page pt-16 sm:pt-24">
+    <SectionHeading label="writing" title="Blog">
+      <p class="max-w-2xl text-lg text-fg-muted">Notes on building software, lessons from production and the occasional deep dive.</p>
+    </SectionHeading>
+
+    {
+      posts.length === 0 ? (
+        <p class="text-fg-muted">First posts are on the way.</p>
+      ) : (
+        <ul class="divide-y divide-border border-y border-border">
+          {posts.map((post, i) => (
+            <li data-reveal style={`--reveal-i:${i % 4}`}>
+              <a
+                href={`/blog/${post.id}`}
+                class="group grid gap-2 py-8 sm:grid-cols-[10rem_1fr] sm:gap-8"
+              >
+                <time datetime={post.data.pubDate.toISOString()} class="label-mono pt-1.5">
+                  {formatDate(post.data.pubDate)}
+                </time>
+                <div>
+                  <h2 class="text-2xl font-semibold transition-colors group-hover:text-accent">{post.data.title}</h2>
+                  <p class="mt-2 text-fg-muted">{post.data.description}</p>
+                  {post.data.tags.length > 0 && (
+                    <ul class="mt-4 flex flex-wrap gap-1.5">
+                      {post.data.tags.map((t) => (
+                        <li class="tag">#{t}</li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </section>
+</BaseLayout>

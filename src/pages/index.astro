@@ -1,0 +1,41 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/Hero.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import ExperienceTimeline from '../components/ExperienceTimeline.astro';
+import Bento from '../components/Bento.astro';
+import ContactCTA from '../components/ContactCTA.astro';
+import Icon from '../components/Icon.astro';
+
+const featured = (await getCollection('projects', (p) => p.data.featured))
+  .sort((a, b) => a.data.order - b.data.order)
+  .slice(0, 3);
+---
+
+<BaseLayout>
+  <Hero />
+
+  <section class="container-page py-24" aria-labelledby="work-title">
+    <SectionHeading label="selected work" title="Featured projects" id="work-title" />
+    <div class="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+      {featured.map((p, i) => <ProjectCard project={p} index={i} />)}
+    </div>
+    <div class="mt-10" data-reveal>
+      <a href="/projects" class="btn-ghost">All projects <Icon name="arrow-right" size={16} /></a>
+    </div>
+  </section>
+
+  <section class="container-page py-24" aria-labelledby="exp-title">
+    <SectionHeading label="experience" title="Where I’ve worked" id="exp-title" />
+    <ExperienceTimeline />
+  </section>
+
+  <section class="container-page py-24" aria-labelledby="about-title">
+    <SectionHeading label="about" title="A bit about me" id="about-title" />
+    <Bento />
+  </section>
+
+  <ContactCTA />
+</BaseLayout>

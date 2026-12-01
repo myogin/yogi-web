@@ -1,0 +1,99 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import ContactCTA from '../components/ContactCTA.astro';
+import Icon from '../components/Icon.astro';
+import { site, skills, education } from '../data/site';
+
+const years = new Date().getFullYear() - site.codingSince;
+---
+
+<BaseLayout title="About" description={`About ${site.name}: ${years}+ years building web and mobile products, from running an agency in Bali to senior full-stack work for teams in Singapore and Bali.`}>
+  <section class="container-page pt-16 sm:pt-24">
+    <div class="grid gap-12 lg:grid-cols-[1fr_20rem] lg:gap-16">
+      <div>
+        <p class="label-mono text-accent" data-reveal>// about</p>
+        <h1 class="mt-4 text-4xl font-semibold sm:text-6xl" data-reveal style="--reveal-i:1">
+          I’ve been writing code since I was sixteen.
+        </h1>
+
+        <!-- Draft copy based on your LinkedIn profile — edit freely. -->
+        <div class="prose mt-10" data-reveal style="--reveal-i:2">
+          <p>
+            I’m <strong>{site.name}</strong>, a {site.role.toLowerCase()} based in Bali. Over the past {years}+ years
+            I’ve gone from building WordPress sites as a vocational-school student to designing and shipping production
+            systems for a Singapore-based company.
+          </p>
+          <p>
+            While still in vocational school I co-founded <strong>Gekan Media Solution</strong>, a small web agency where I did everything: talking
+            to clients, building their sites and deploying them. That taught me early that software only matters when it
+            solves someone’s real problem — a lesson I still work by.
+          </p>
+          <p>
+            Since then I’ve built hospitality and government applications and turned designs into polished frontends
+            at <strong>Grune Teknologi Indonesia</strong>. Today I work as a Senior Full-Stack Developer at <strong>Legacy FA</strong> in Singapore, and at <strong>Meru Bali</strong> — where I started in 2020 — I look after the company website (built with Astro), its ERP system and a growing set of AI automations.
+          </p>
+          <p>
+            I care about clean, maintainable code, honest communication and shipping things that keep working long
+            after launch. Outside of work you’ll find me exploring Bali, learning new tools and writing about what I
+            learn.
+          </p>
+        </div>
+
+        <div class="mt-10 flex flex-wrap gap-3" data-reveal>
+          <a href={site.resume} download class="btn-primary"><Icon name="download" size={16} /> Download resume</a>
+          <a href="/projects" class="btn-ghost">See my work</a>
+        </div>
+      </div>
+
+      <aside class="lg:pt-24" data-reveal style="--reveal-i:2">
+        <img
+          src={site.portrait}
+          alt={`Portrait of ${site.name}`}
+          width="800"
+          height="1000"
+          class="aspect-[4/5] w-full max-w-xs rounded-2xl border border-border object-cover"
+        />
+        <p class="label-mono mt-4 flex items-center gap-2"><Icon name="map-pin" size={14} /> {site.location}</p>
+      </aside>
+    </div>
+  </section>
+
+  <section class="container-page py-24" aria-labelledby="skills-title">
+    <SectionHeading label="skills" title="What I work with" id="skills-title" />
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {
+        skills.map((g, i) => (
+          <div class="card p-6" data-reveal style={`--reveal-i:${i}`}>
+            <h3 class="label-mono">{g.group}</h3>
+            <ul class="mt-4 space-y-2">
+              {g.items.map((s) => (
+                <li class="flex items-center gap-2">
+                  <span class="size-1.5 rounded-full bg-accent" aria-hidden="true" />
+                  {s}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="container-page pb-8" aria-labelledby="edu-title">
+    <SectionHeading label="education" title="Education" id="edu-title" />
+    <ul class="grid gap-4 sm:grid-cols-2">
+      {
+        education.map((e, i) => (
+          <li class="card p-6" data-reveal style={`--reveal-i:${i}`}>
+            <p class="label-mono">{e.period}</p>
+            <h3 class="mt-2 text-lg font-semibold">{e.school}</h3>
+            <p class="text-fg-muted">{e.degree}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <ContactCTA />
+</BaseLayout>

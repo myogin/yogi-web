@@ -1,0 +1,100 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ContactCTA from '../../components/ContactCTA.astro';
+import Icon from '../../components/Icon.astro';
+
+export async function getStaticPaths() {
+  const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+  return projects.map((project, i) => ({
+    params: { slug: project.id },
+    props: { project, next: projects[(i + 1) % projects.length] },
+  }));
+}
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  next: CollectionEntry<'projects'>;
+}
+
+const { project, next } = Astro.props;
+const { title, summary, year, role, client, stack, links, nda } = project.data;
+const { Content } = await render(project);
+
+const meta = [
+  { label: 'Year', value: String(year) },
+  { label: 'Role', value: role },
+  ...(client ? [{ label: 'Client', value: client }] : []),
+];
+---
+
+<BaseLayout title={title} description={summary} type="article">
+  <article class="container-page pt-12 sm:pt-20">
+    <a href="/projects" class="label-mono inline-flex items-center gap-2 hover:text-fg">
+      <Icon name="arrow-left" size={14} /> All projects
+    </a>
+
+    <header class="mt-10 max-w-3xl" data-reveal>
+      {
+        nda && (
+          <p class="label-mono mb-4 flex items-center gap-1.5">
+            <Icon name="lock" size={12} /> Under NDA — details anonymised
+          </p>
+        )
+      }
+      <h1 class="text-4xl font-semibold sm:text-6xl">{title}</h1>
+      <p class="mt-5 text-xl text-fg-muted">{summary}</p>
+    </header>
+
+    <dl class="mt-12 grid gap-px overflow-hidden rounded-2xl border border-border bg-border sm:grid-cols-4" data-reveal>
+      {
+        meta.map((m) => (
+          <div class="bg-surface p-5">
+            <dt class="label-mono">{m.label}</dt>
+            <dd class="mt-1.5 font-medium">{m.value}</dd>
+          </div>
+        ))
+      }
+      <div class:list={['bg-surface p-5', client ? '' : 'sm:col-span-2']}>
+        <dt class="label-mono">Stack</dt>
+        <dd class="mt-2 flex flex-wrap gap-1.5">
+          {stack.map((s) => <span class="tag">{s}</span>)}
+        </dd>
+      </div>
+    </dl>
+
+    {
+      (links.live || links.repo) && (
+        <div class="mt-8 flex flex-wrap gap-3">
+          {links.live && (
+            <a href={links.live} target="_blank" rel="noopener noreferrer" class="btn-primary">
+              Visit site <Icon name="arrow-up-right" size={16} />
+            </a>
+          )}
+          {links.repo && (
+            <a href={links.repo} target="_blank" rel="noopener noreferrer" class="btn-ghost">
+              <Icon name="github" size={16} /> Source
+            </a>
+          )}
+        </div>
+      )
+    }
+
+    <div class="prose mt-16 max-w-3xl">
+      <Content />
+    </div>
+
+    <a
+      href={`/projects/${next.id}`}
+      class="card group mt-20 flex items-center justify-between gap-6 p-6 transition-colors hover:border-accent sm:p-8"
+    >
+      <div>
+        <p class="label-mono">Next project</p>
+        <p class="mt-2 font-display text-2xl font-semibold">{next.data.title}</p>
+      </div>
+      <Icon name="arrow-right" size={24} class="text-fg-subtle transition-all group-hover:translate-x-1 group-hover:text-accent" />
+    </a>
+  </article>
+
+  <ContactCTA />
+</BaseLayout>
